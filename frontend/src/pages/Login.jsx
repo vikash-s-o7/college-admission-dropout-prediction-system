@@ -27,7 +27,9 @@ const Login = () => {
       else if (user.role === 'FACULTY') navigate('/faculty');
       else navigate('/student');
       
-      window.location.reload();
+      setTimeout(() => {
+        window.location.reload();
+      }, 50);
     } catch (err) {
       setError(err.message || 'Invalid email or password for the selected role.');
     } finally {

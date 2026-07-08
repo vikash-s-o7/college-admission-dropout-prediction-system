@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Users, UserPlus, GraduationCap, Edit3, Trash2, Search, 
-  Upload, Download, FileSpreadsheet, Plus, HelpCircle, Save 
+  Upload, Download, FileSpreadsheet, Plus, HelpCircle, Save,
+  CheckCircle2, Building 
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import { api } from '../api';
