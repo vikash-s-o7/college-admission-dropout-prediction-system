@@ -119,6 +119,11 @@ export const api = {
         throw new Error('Email already registered');
       }
 
+      // Check if roll number exists
+      if (students.some(s => s.rollNo && s.rollNo.toLowerCase() === studentData.rollNo.toLowerCase())) {
+        throw new Error('Roll number already registered');
+      }
+
       const id = String(users.length + 1);
       const newUser = {
         id,

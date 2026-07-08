@@ -26,18 +26,48 @@ public class AuthService {
     private JwtTokenProvider tokenProvider;
 
     public Map<String, Object> registerStudent(Map<String, Object> payload) {
-        String email = payload.get("email").toString();
+        if (payload == null) {
+            throw new RuntimeException("Request payload is empty");
+        }
+
+        String email = safeString(payload.get("email"), "");
+        if (email.isEmpty()) {
+            throw new RuntimeException("Email is required");
+        }
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
+        }
+
+        String rollNo = safeString(payload.get("rollNo"), "");
+        if (rollNo.isEmpty()) {
+            throw new RuntimeException("Roll number is required");
+        }
+        if (studentRepository.findByRollNo(rollNo).isPresent()) {
+            throw new RuntimeException("Roll number already registered");
+        }
+
+        String password = safeString(payload.get("password"), "");
+        if (password.isEmpty()) {
+            throw new RuntimeException("Password is required");
+        }
+
+        String name = safeString(payload.get("name"), "");
+        if (name.isEmpty()) {
+            throw new RuntimeException("Name is required");
+        }
+
+        String department = safeString(payload.get("department"), "");
+        if (department.isEmpty()) {
+            throw new RuntimeException("Department is required");
         }
 
         // Create authentication user
         User user = User.builder()
                 .email(email)
-                .password(passwordEncoder.encode(payload.get("password").toString()))
-                .name(payload.get("name").toString())
+                .password(passwordEncoder.encode(password))
+                .name(name)
                 .role(User.Role.STUDENT)
-                .department(payload.get("department").toString())
+                .department(department)
                 .build();
 
         User savedUser = userRepository.save(user);
@@ -45,17 +75,17 @@ public class AuthService {
         // Create student profile with baseline academic defaults
         StudentProfile profile = StudentProfile.builder()
                 .user(savedUser)
-                .rollNo(payload.get("rollNo").toString())
+                .rollNo(rollNo)
                 .department(savedUser.getDepartment())
-                .year(payload.getOrDefault("year", "1st").toString())
-                .semester(payload.getOrDefault("semester", "1st").toString())
-                .section(payload.getOrDefault("section", "A").toString())
-                .gender(payload.getOrDefault("gender", "Male").toString())
-                .dob(payload.getOrDefault("dob", "").toString())
-                .phone(payload.getOrDefault("phone", "").toString())
-                .parentName(payload.getOrDefault("parentName", "").toString())
-                .parentPhone(payload.getOrDefault("parentPhone", "").toString())
-                .address(payload.getOrDefault("address", "").toString())
+                .year(safeString(payload.get("year"), "1st"))
+                .semester(safeString(payload.get("semester"), "1st"))
+                .section(safeString(payload.get("section"), "A"))
+                .gender(safeString(payload.get("gender"), "Male"))
+                .dob(safeString(payload.get("dob"), ""))
+                .phone(safeString(payload.get("phone"), ""))
+                .parentName(safeString(payload.get("parentName"), ""))
+                .parentPhone(safeString(payload.get("parentPhone"), ""))
+                .address(safeString(payload.get("address"), ""))
                 .attendance(100)
                 .internalMarks(0)
                 .semGpa(0.0)
@@ -82,6 +112,11 @@ public class AuthService {
         response.put("user", savedUser);
         return response;
     }
+
+    private String safeString(Object value, String defaultValue) {
+        return (value != null && !value.toString().trim().isEmpty()) ? value.toString() : defaultValue;
+    }
+
 
     public Map<String, Object> login(String email, String password, String role) {
         User user = userRepository.findByEmail(email)
