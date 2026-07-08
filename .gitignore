@@ -1,0 +1,29 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Runtime data
+.project
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+.DS_Store
+
+# Root level ignores
+node_modules/
+dist/
+target/
+build/
+bin/
+
+# Subdirectory specific ignores (as fallbacks)
+frontend/node_modules/
+frontend/dist/
+backend/target/
+backend/.mvn/

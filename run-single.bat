@@ -1,0 +1,6 @@
+@echo off
+echo Starting Backend (Spring Boot) in background...
+start /b cmd /c "cd backend && mvnw spring-boot:run"
+
+echo Starting Frontend (Vite/React)...
+cd frontend && npm run dev
