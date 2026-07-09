@@ -36,9 +36,11 @@ public class SecurityConfig {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/chatbot").permitAll() // allow chatbot guest
-                .requestMatchers("/api/predict/**").permitAll() // allow guest predictions
-                .anyRequest().authenticated()
+                .requestMatchers("/api/chatbot").permitAll() 
+                .requestMatchers("/api/predict/**").permitAll() 
+                .requestMatchers("/uploads/**").permitAll()
+                .requestMatchers("/api/**").authenticated() 
+                .anyRequest().permitAll()
             );
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -48,7 +50,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Collections.singletonList("http://localhost:5173"));
+        config.setAllowedOrigins(Arrays.asList(
+            "http://localhost:5173", "http://localhost:8080",
+            "http://127.0.0.1:5173", "http://127.0.0.1:8080"
+        ));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Cache-Control"));
         config.setExposedHeaders(Collections.singletonList("Authorization"));

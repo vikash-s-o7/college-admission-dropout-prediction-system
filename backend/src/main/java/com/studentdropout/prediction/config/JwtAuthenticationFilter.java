@@ -39,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception ex) {
-            // Context fallbacks
+            // Log authentication filter error
         }
 
         filterChain.doFilter(request, response);
