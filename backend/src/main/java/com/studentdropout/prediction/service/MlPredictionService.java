@@ -3,6 +3,7 @@ package com.studentdropout.prediction.service;
 import com.studentdropout.prediction.model.StudentProfile;
 import com.studentdropout.prediction.repository.StudentProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,7 +22,9 @@ public class MlPredictionService {
     private StudentProfileRepository studentRepository;
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String pythonUrl = "http://localhost:8000";
+
+    @Value("${ml.service.url:http://localhost:8000}")
+    private String pythonUrl;
 
     public Map<String, Object> getPrediction(Long studentId) {
         StudentProfile profile = studentRepository.findByUserId(studentId)

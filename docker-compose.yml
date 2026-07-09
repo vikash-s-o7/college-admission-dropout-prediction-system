@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Database Service (MySQL)
+  mysql-db:
+    image: mysql:8.0
+    container_name: prediction-mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_DATABASE: "student_admission_dropout_db_v2"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p1234"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Python Machine Learning FastAPI Microservice
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: prediction-ml-service
+    restart: always
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Unified Web Application (Spring Boot + React)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prediction-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    environment:
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=student_admission_dropout_db_v2
+      - DB_USERNAME=root
+      - DB_PASSWORD=1234
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/student_admission_dropout_db_v2?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - ML_SERVICE_URL=http://ml-service:8000
+      - APP_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8080,http://127.0.0.1:5173,http://127.0.0.1:8080
+    volumes:
+      - ./uploads:/app/uploads
+
+volumes:
+  mysql_data:
